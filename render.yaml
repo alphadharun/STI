@@ -1,0 +1,39 @@
+services:
+  # 1) FastAPI Backend (Free tier demo with auto-seeded SQLite database)
+  - type: web
+    name: sti-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: AUTO_SEED_DEMO_DATA
+        value: "true"
+      - key: DATABASE_URL
+        value: sqlite:///./sti_platform.db
+      - key: SECRET_KEY
+        generateValue: true
+
+  # 2) React + Vite Static Frontend (Free tier)
+  - type: web
+    name: sti-frontend
+    runtime: static
+    plan: free
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # Set this in Render Dashboard to your deployed sti-backend URL (e.g. https://sti-backend.onrender.com)
+      - key: VITE_API_URL
+        sync: false
